@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StorePilot brag</title>
+<style>
+@font-face{font-family:Urbanist;src:url(assets/Urbanist-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Playfair;src:url(assets/Playfair.woff2) format("woff2");font-weight:900;font-style:italic}
+:root{
+  --primary:#46781f;--primary-strong:#2b4a13;--accent-brand:#9cd14c;
+  --bg:#f6faf2;--fg:#16210d;--card:#fff;--muted:#edf2e8;--muted-fg:#5c6852;--accent:#eaf1e3;
+  --brand-text:#46781f;--destructive:#b3261e;--border:#dae3d2;--input:#c3cdb9;
+  --success:#0b6e6e;--success-subtle:#e0f0ef;--warning:#8a5300;--warning-subtle:#fbefd6;--danger-subtle:#fbe6e4;
+  --overlay:rgba(16,20,12,.48);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0d0b}
+body{font-family:Urbanist,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+svg{display:block;width:100%;height:100%}
+.ic{display:inline-block;flex:none;width:16px;height:16px}
+.display{font-family:Playfair,Georgia,serif;font-weight:900;font-style:italic;letter-spacing:-.02em}
+#stage{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+.layer{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+
+/* Scene 1: hook */
+#s1{background:#0b0d0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px;color:#fff}
+#s1glow{position:absolute;inset:0;background:radial-gradient(ellipse 50% 45% at 50% 40%,rgba(239,106,95,.20),transparent 70%)}
+#bigbadge{position:relative;display:inline-flex;align-items:center;gap:16px;padding:16px 34px;border-radius:999px;font-size:46px;font-weight:600}
+#bigbadge .ic{width:44px;height:44px}
+#hookline{position:relative;font-size:124px;line-height:1.1;text-align:center}
+
+/* World: green field, caption column, terminal window */
+#world{background:var(--primary)}
+.cap{position:absolute;left:84px;top:0;width:500px;height:1080px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.cap h2{font-size:98px;line-height:1.08}
+.cap h2.sm{font-size:82px;line-height:1.1}
+.cap p{margin-top:30px;font-size:31px;line-height:1.32;font-weight:500;color:rgba(255,255,255,.9)}
+#win{position:absolute;left:620px;top:90px;width:1240px;height:900px;border-radius:28px;overflow:hidden;background:var(--bg);box-shadow:0 30px 90px rgba(16,20,12,.42)}
+#term{position:absolute;left:0;top:0;width:1000px;height:726px;transform-origin:0 0;background:var(--bg)}
+
+/* Terminal: spacing and type mirror src/app/(pos)/terminal/page.tsx */
+.top{position:absolute;left:0;top:0;width:1000px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+.row{display:flex;align-items:center}
+.top .title{font-size:14px;font-weight:600;margin-left:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600}
+.chip small{font-size:10px;font-weight:500;color:var(--muted-fg)}
+#badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#badge .ic{width:12px;height:12px}
+.bOff{background:var(--danger-subtle);color:var(--destructive)}
+.bWarn{background:var(--warning-subtle);color:var(--warning)}
+.bOk{background:var(--success-subtle);color:var(--success)}
+.cashier{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:12px;background:#fff;font-size:12px;font-weight:600}
+#left{position:absolute;left:0;top:56px;width:640px;height:670px;padding:16px;border-right:1px solid var(--border)}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid var(--input);border-radius:12px;background:#fff;color:var(--muted-fg);font-size:16px}
+.cats{display:flex;gap:8px;margin:16px 0}
+.cat{height:36px;padding:0 14px;display:flex;align-items:center;border:1px solid var(--input);border-radius:12px;background:#fff;font-size:13px;font-weight:600}
+.cat.on{background:var(--primary);border-color:var(--primary);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:136px;padding:12px;border:1px solid var(--border);border-radius:16px;background:#fff;text-align:center}
+.tile .shape{width:42px;height:42px;margin-bottom:9px}
+.tile .nm{font-size:14px;font-weight:500}
+.tile .pr{font-size:14px;font-weight:600;color:var(--brand-text);margin-top:3px}
+#cart{position:absolute;left:640px;top:56px;width:360px;height:670px;background:var(--bg)}
+.cartH{height:53px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:16px}
+.cust{height:53px;display:flex;align-items:center;gap:8px;padding:0 19px;border-bottom:1px solid var(--border);color:var(--muted-fg);font-size:14px}
+#items{position:absolute;left:0;top:106px;width:360px;height:380px;padding:14px 16px;overflow:hidden}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.4;color:var(--muted-fg)}
+.item{position:relative;height:100px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.item .h{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.item .h b{font-weight:600}
+.item .sub{font-size:12px;color:var(--muted-fg);margin-top:1px}
+.qty{display:flex;align-items:center;margin-top:8px;gap:2px}
+.qb{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--input);border-radius:9px}
+.qb .ic{width:13px;height:13px}
+.qn{width:36px;text-align:center;font-size:14px;font-weight:500}
+.tot{position:absolute;left:0;bottom:0;width:360px;padding:16px;border-top:1px solid var(--border);background:var(--bg);font-size:14px}
+.tot .l{display:flex;justify-content:space-between;margin-bottom:8px}
+.tot .l span:first-child{color:var(--muted-fg)}
+.tot .T{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:var(--primary);color:#fff;font-weight:600}
+#charge{height:48px;font-size:16px}
+/* Popover: copy from offline-status-badge.tsx */
+#pop{position:absolute;left:584px;top:50px;width:288px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--border);box-shadow:0 2px 6px rgba(16,20,12,.08),0 12px 32px rgba(16,20,12,.14);font-size:14px;transform-origin:70% 0}
+#pop .t{font-weight:600}
+#pop .d{font-size:12px;line-height:1.35;color:var(--muted-fg);margin-top:2px;min-height:34px}
+#pop .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#pop .g div{border-radius:9px;background:var(--muted);padding:6px 8px;font-size:12px;color:var(--muted-fg)}
+#pop .g b{display:block;font-size:16px;font-weight:600;color:var(--fg)}
+/* Payment dialog: copy from payment-dialog.tsx */
+#ov{position:absolute;inset:0;background:var(--overlay)}
+#dlg{position:absolute;left:276px;top:113px;width:448px;height:500px;padding:24px;border-radius:24px;background:#fff;box-shadow:0 4px 12px rgba(16,20,12,.1),0 24px 64px rgba(16,20,12,.2)}
+#dlg h3{font-size:18px;font-weight:600}
+#dlg .ds{font-size:14px;color:var(--muted-fg);margin-top:4px}
+.due{margin-top:16px;padding:16px;border-radius:16px;background:var(--muted);text-align:center}
+.due p{font-size:14px;color:var(--muted-fg)}
+.due b{display:block;font-size:30px;font-weight:600;margin-top:2px}
+.meths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.m{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 3px;border:1px solid var(--input);border-radius:12px;background:#fff;font-size:11px;line-height:1.05;font-weight:600;text-align:center}
+.m.on,.net.on{background:var(--primary);border-color:var(--primary);color:#fff}
+#body{position:relative;height:150px;margin-top:16px}
+#body>div{position:absolute;inset:0}
+#body .note{font-size:14px;color:var(--muted-fg)}
+#body .note b{color:var(--fg);font-weight:600}
+.nets{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted-fg)}
+.net{height:32px;padding:0 11px;display:flex;align-items:center;border:1px solid var(--input);border-radius:12px;background:#fff;color:var(--fg);font-size:12px;font-weight:600}
+.lbl{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.inp{height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--input);border-radius:12px;font-size:14px;color:var(--muted-fg)}
+#pay{position:absolute;left:24px;right:24px;bottom:24px;height:48px;font-size:16px}
+#done{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:24px;text-align:center}
+#ring{width:88px;height:88px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--success-subtle);color:var(--success);margin-bottom:20px}
+#ring .ic{width:44px;height:44px}
+#done h3{font-size:28px;line-height:1.25;font-weight:600}
+#done .oln{margin-top:8px;font-size:14px;color:var(--muted-fg)}
+#snd{margin-top:28px;width:100%;height:44px;font-size:14px;background:#fff;color:var(--fg);border:1px solid var(--input)}
+#newt{margin-top:8px;width:100%;height:44px;font-size:14px}
+#toast{position:absolute;left:734px;top:590px;width:196px;height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:12px;background:#fff;border:1px solid var(--border);box-shadow:0 2px 6px rgba(16,20,12,.08),0 12px 32px rgba(16,20,12,.14);font-size:14px;font-weight:600}
+#toast .ic{color:var(--success);width:18px;height:18px}
+/* Touch indicator */
+#tap{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(22,33,13,.26);border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 12px rgba(16,20,12,.3)}
+#rip{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--primary)}
+
+/* Scene 5: dashboard */
+#s5{background:var(--bg)}
+#s5 .cap{color:var(--fg);left:90px;width:640px}
+#s5 h2{font-size:92px;line-height:1.1}
+#s5 h2 span{display:block}
+#s5 h2 .g{color:var(--primary)}
+#dash{position:absolute;left:800px;top:30px;width:1020px;height:1020px;mix-blend-mode:multiply;filter:brightness(1.035) contrast(1.04)}
+#dash img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Scene 6: outro */
+#s6{background:var(--primary);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#lock{display:flex;align-items:center;gap:30px}
+#bag{width:132px;height:132px}
+#word{font-size:146px;font-weight:700;letter-spacing:-.02em;line-height:1}
+#tag{margin-top:40px;font-size:66px;line-height:1.15}
+#cta{margin-top:56px;display:flex;align-items:center;gap:30px}
+#pill{display:flex;align-items:center;gap:12px;height:82px;padding:0 42px;border-radius:999px;background:#fff;color:var(--primary-strong);font-size:36px;font-weight:700}
+#pill .ic{width:30px;height:30px}
+#url{font-size:44px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="layer" id="world">
+    <div class="cap" id="c1"><h2 class="display">The sale<br>didn't.</h2><p id="c1p">Sales are saved locally and will upload when you're back online.</p></div>
+    <div class="cap" id="c2"><h2 class="display sm">Cash, MoMo,<br>or part<br>of each.</h2></div>
+    <div class="cap" id="c3"><h2 class="display sm">Signal back?<br>It syncs itself.</h2></div>
+    <div id="win"><div id="term">
+      <div class="top">
+        <div class="row"><span class="ic" data-i="ArrowLeft" style="width:20px;height:20px;margin-right:14px"></span><img src="assets/mark.svg" width="28" height="28" alt=""><span class="title">POS Terminal</span></div>
+        <div class="row" style="gap:8px">
+          <div class="chip"><span class="ic" data-i="TrendingUp" style="width:14px;height:14px;color:var(--muted-fg)"></span><span id="today"></span><small id="todayN"></small></div>
+          <span id="badge"></span>
+          <span style="font-size:12px;color:var(--muted-fg)">Osu Branch</span>
+          <div class="cashier"><span class="ic" data-i="UserCog" style="width:14px;height:14px"></span>Ama<span class="ic" data-i="ChevronDown" style="width:12px;height:12px;opacity:.6"></span></div>
+        </div>
+      </div>
+      <div id="left">
+        <div class="search"><span class="ic" data-i="Search"></span>Search products...</div>
+        <div class="cats"><div class="cat on">All</div><div class="cat">Drinks</div><div class="cat">Provisions</div><div class="cat">Household</div></div>
+        <div id="grid"></div>
+      </div>
+      <div id="cart">
+        <div class="cartH"><span class="ic" data-i="ShoppingCart" style="width:20px;height:20px"></span>Cart</div>
+        <div class="cust"><span class="ic" data-i="User"></span>Add customer (optional)</div>
+        <div id="items"><div id="empty"><span>Search or tap products<br>to add to cart</span></div></div>
+        <div class="tot">
+          <div class="l"><span>Subtotal</span><span id="sub"></span></div>
+          <div class="l"><span>Tax</span><span>GH₵ 0.00</span></div>
+          <div class="T"><span>Total</span><span id="total"></span></div>
+          <div class="btn" id="charge"></div>
+        </div>
+      </div>
+      <div id="pop">
+        <div class="t">Sync status</div>
+        <div class="d" id="popd"></div>
+        <div class="g"><div>Pending<b id="popn"></b></div><div>Failed<b>0</b></div></div>
+      </div>
+      <div id="ov"></div>
+      <div id="dlg">
+        <h3 id="dt"></h3><div class="ds" id="dd"></div>
+        <div class="due"><p>Amount due</p><b>GH₵ 201.00</b></div>
+        <div class="meths">
+          <div class="m" id="mCash"><span class="ic" data-i="Banknote"></span>Cash</div>
+          <div class="m" id="mMomo"><span class="ic" data-i="Smartphone"></span>Mobile money</div>
+          <div class="m"><span class="ic" data-i="CreditCard"></span>Card</div>
+          <div class="m"><span class="ic" data-i="Building2"></span>Bank transfer</div>
+          <div class="m"><span class="ic" data-i="Wallet"></span>Store credit</div>
+        </div>
+        <div id="body">
+          <div id="bCash"><div class="lbl">Cash Paid</div><div class="inp">GH₵ 0.00</div></div>
+          <div id="bMomo">
+            <p class="note"><b>GH₵ 201.00</b> to Mobile money.</p>
+            <div class="nets"><span>Network</span><div class="net" id="nMtn">MTN</div><div class="net">Telecel</div><div class="net">AT</div></div>
+            <div class="lbl" style="margin-top:14px">Customer phone</div><div class="inp">Number paying the MoMo (optional)</div>
+          </div>
+        </div>
+        <div class="btn" id="pay"></div>
+        <div id="done">
+          <div id="ring"><span class="ic" data-i="CheckCircle2"></span></div>
+          <h3>Payment complete</h3>
+          <div class="btn" id="snd"><span class="ic" data-i="Send"></span>Send receipt</div>
+          <div class="btn" id="newt">New transaction</div>
+        </div>
+      </div>
+      <div id="toast"><span class="ic" data-i="CheckCircle2"></span>Payment complete</div>
+      <div id="rip"></div><div id="tap"></div>
+    </div></div>
+  </div>
+
+  <div class="layer" id="s1">
+    <div id="s1glow"></div>
+    <div id="bigbadge"></div>
+    <div id="hookline" class="display">The network<br>just dropped.</div>
+  </div>
+
+  <div class="layer" id="s5">
+    <div id="dash"><img src="assets/pos-screen.png" alt=""></div>
+    <div class="cap"><h2 class="display"><span id="l1">Every branch.</span><span id="l2">Every payment method.</span><span id="l3" class="g">One ledger.</span></h2></div>
+  </div>
+
+  <div class="layer" id="s6">
+    <div id="lock">
+      <svg id="bag" viewBox="8 8 32 36"><path d="M13.5 18.5 L34.5 18.5 L36.2 38.2 A2.3 2.3 0 0 1 33.9 40.7 L14.1 40.7 A2.3 2.3 0 0 1 11.8 38.2 Z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M18.8 18.5 v-3 a5.2 5.2 0 0 1 10.4 0 v3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <div id="word">StorePilot</div>
+    </div>
+    <div id="tag" class="display">The point of sale built<br>for African storefronts.</div>
+    <div id="cta"><div id="pill">Start free<span class="ic" data-i="ArrowRight"></span></div><div id="url">storepilot.app</div></div>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = ICONS[e.dataset.i]; });
+const ic = n => `<span class="ic">${ICONS[n]}</span>`;
+
+const BEAT = 60 / 108, b = n => n * BEAT;
+const clamp = (x, a = 0, c = 1) => Math.min(c, Math.max(a, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const out3 = x => 1 - Math.pow(1 - x, 3);
+const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const fmt = n => 'GH₵ ' + n.toFixed(2);
+const show = (el, on) => { el.style.visibility = on ? 'visible' : 'hidden'; };
+const fadeUp = (el, o, y) => { el.style.opacity = o; el.style.transform = `translateY(${y}px)`; };
+
+/* Illustrative stock. Tile structure comes from product-tile.tsx. */
+const COLORS = ['#46781f','#c0532c','#1d5fa8','#0b6e6e','#9cd14c','#8a5300','#2b4a13','#b5e07a','#5c6852'];
+const PRODUCTS = [['Rice 5kg',145],['Gari 1kg',25],['Shito 250g',38],['Malt drink',9],['Sachet water',12],['Tin tomatoes',7.5],['Cooking oil 1L',42],['Laundry soap',6],['Sardines',14]];
+PRODUCTS.forEach(([n, p], i) => {
+  const d = document.createElement('div');
+  d.className = 'tile'; d.id = 'tile' + i;
+  const r = i % 3 === 0 ? '50%' : i % 3 === 1 ? '12px' : '50% 50% 12px 12px';
+  d.innerHTML = `<div class="shape" style="background:${COLORS[i]};border-radius:${r}"></div><div class="nm">${n}</div><div class="pr">${fmt(p)}</div>`;
+  $('grid').appendChild(d);
+});
+const LINES = [{ tile: 0, name: 'Rice 5kg', price: 145, at: b(6) }, { tile: 2, name: 'Shito 250g', price: 38, at: b(7) }, { tile: 3, name: 'Malt drink', price: 9, at: b(8), plus: b(9) }];
+LINES.forEach((l, i) => {
+  const d = document.createElement('div');
+  d.className = 'item'; d.id = 'item' + i;
+  d.innerHTML = `<div class="h"><span>${l.name}</span><b class="lt"></b></div><div class="sub">${fmt(l.price)} each</div>
+    <div class="qty"><span class="qb"><span class="ic">${ICONS.Minus}</span></span><span class="qn"></span><span class="qb"><span class="ic">${ICONS.Plus}</span></span></div>`;
+  $('items').appendChild(d);
+});
+
+/* Centre of an element in terminal design coordinates (ignores the camera). */
+function pos(id) {
+  let e = $(id), x = e.offsetWidth / 2, y = e.offsetHeight / 2;
+  while (e && e.id !== 'term') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+  return [x, y];
+}
+const TAPS = [
+  [b(6), 'tile0'], [b(7), 'tile2'], [b(8), 'tile3'], [b(9), 'tile3'], [b(12), 'charge'],
+  [b(14), 'mMomo'], [b(15), 'nMtn'], [b(16), 'pay'], [b(19), 'newt'],
+];
+const WORLD_W = 1240, WORLD_H = 900;
+
+function camera(t) {
+  const base = { z: 1.24, x: 500, y: 363 };
+  const push = { z: 1.8, x: 500, y: 363 };          // gentle push on the dialog
+  const badge = { z: 2.7, x: 740, y: 112 };         // into the badge + popover
+  let c = base;
+  const mix = (A, B, k) => ({ z: A.z + (B.z - A.z) * k, x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k });
+  const k1 = inOut(prog(t, b(12.2), b(2)));
+  const k2 = inOut(prog(t, b(19.6), b(1.2)));
+  const k3 = inOut(prog(t, b(19.6), b(1.2)));
+  c = mix(base, { ...push, z: 1.42 }, k1);
+  c = mix(c, base, k2 * 0);
+  c = mix(c, badge, k3);
+  return c;
+}
+
+function seek(t) {
+  /* ── Scene visibility ── */
+  const inS1 = t < b(5) + .45, inWorld = t >= b(5) && t < b(25) + .4, inS5 = t >= b(25) && t < b(29) + .4, inS6 = t >= b(29);
+  show($('s1'), inS1); show($('world'), inWorld); show($('s5'), inS5); show($('s6'), inS6);
+
+  /* ── Scene 1 ── */
+  if (inS1) {
+    const off = t >= b(1);
+    const bb = $('bigbadge');
+    bb.className = off ? 'bOff' : 'bOk';
+    bb.innerHTML = (off ? ic('WifiOff') + 'Offline' : ic('Wifi') + 'Synced');
+    const k = prog(t, b(1), .34);
+    const shake = off && k < 1 ? Math.sin(k * 26) * (1 - k) * 12 : 0;
+    const pop = off ? 1 + (1 - back(k)) * -.0 + (k < 1 ? (1 - k) * .1 : 0) : 1;
+    const enter = out3(prog(t, 0, .22));
+    bb.style.transform = `translateX(${shake}px) scale(${pop * (.94 + .06 * enter)})`;
+    bb.style.opacity = enter;
+    $('s1glow').style.opacity = off ? out3(k) : 0;
+    const hk = out3(prog(t, b(1) + .08, .34));
+    fadeUp($('hookline'), hk, (1 - hk) * 34);
+    const r = out3(prog(t, b(5), .45));
+    $('s1').style.clipPath = t >= b(5) ? `circle(${(1 - r) * 1250}px at 50% 40%)` : 'none';
+  }
+
+  /* ── World ── */
+  if (inWorld) {
+    // Captions: old out, then new in. Never overlapping.
+    const c1In = out3(prog(t, b(5) + .12, .4));
+    const c1Out = prog(t, b(13) - .24, .2);
+    fadeUp($('c1'), c1In * (1 - c1Out), (1 - c1In) * 30 - c1Out * 18);
+    const pIn = out3(prog(t, b(6) - .1, .3));
+    $('c1p').style.opacity = pIn;
+    const c2In = out3(prog(t, b(13), .3)), c2Out = prog(t, b(20) - .22, .18);
+    fadeUp($('c2'), c2In * (1 - c2Out), (1 - c2In) * 30 - c2Out * 18);
+    const c3In = out3(prog(t, b(20), .3));
+    fadeUp($('c3'), c3In, (1 - c3In) * 30);
+
+    // Window entrance: rises into place behind the circle wipe.
+    const wIn = out3(prog(t, b(5), .62));
+    $('win').style.transform = `translateX(${(1 - wIn) * 70}px)`;
+    const cam = camera(t);
+    const tx = WORLD_W / 2 - cam.x * cam.z, ty = WORLD_H / 2 - cam.y * cam.z;
+    $('term').style.transform = `translate(${tx}px,${ty}px) scale(${cam.z})`;
+
+    // Clear the working area as the camera pushes into the badge.
+    const clearK = 1 - inOut(prog(t, b(19.5), b(1)));
+    $('left').style.opacity = clearK; $('cart').style.opacity = clearK;
+
+    // Cart state
+    const cleared = t >= b(19.2);
+    let total = 0, count = 0;
+    LINES.forEach((l, i) => {
+      const el = $('item' + i);
+      const on = !cleared && t >= l.at;
+      el.style.display = on ? 'block' : 'none';
+      if (on) {
+        const q = l.plus && t >= l.plus ? 2 : 1;
+        total += q * l.price; count++;
+        const k = out3(prog(t, l.at, .22));
+        el.style.opacity = k; el.style.transform = `translateX(${(1 - k) * 26}px)`;
+        el.querySelector('.qn').textContent = q;
+        el.querySelector('.lt').textContent = fmt(q * l.price);
+      }
+    });
+    show($('empty'), count === 0);
+    $('sub').textContent = fmt(total); $('total').textContent = fmt(total);
+    $('charge').textContent = 'Charge ' + fmt(total);
+    $('charge').style.opacity = count ? 1 : .5;
+
+    // Tile and button press feedback
+    PRODUCTS.forEach((_, i) => { $('tile' + i).style.transform = ''; $('tile' + i).style.borderColor = ''; });
+    TAPS.forEach(([at, id]) => {
+      const k = (t - at) / .2;
+      if (k >= 0 && k < 1) {
+        const s = 1 - Math.sin(k * Math.PI) * (id.startsWith('tile') ? .05 : .025);
+        $(id).style.transform = `scale(${s})`;
+        if (id.startsWith('tile')) $(id).style.borderColor = 'var(--primary)';
+      } else if (!id.startsWith('tile')) { $(id).style.transform = ''; }
+    });
+
+    // Top bar
+    const sold = t >= b(17);
+    $('today').textContent = sold ? fmt(687.5) : fmt(486.5);
+    $('todayN').textContent = sold ? 'today · 3' : 'today · 2';
+    const online = t >= b(21);
+    const pending = !online ? 3 : t < b(22) ? 3 : t < b(22.5) ? 2 : t < b(23) ? 1 : 0;
+    const badge = $('badge');
+    if (!online) { badge.className = 'bOff'; badge.innerHTML = ic('WifiOff') + 'Offline'; }
+    else if (pending > 0) { badge.className = 'bWarn'; badge.innerHTML = ic('CloudUpload') + 'Syncing ' + pending; }
+    else { badge.className = 'bOk'; badge.innerHTML = ic('Wifi') + 'Synced'; }
+    const flip = Math.max(prog(t, b(21), .22) < 1 && online ? 1 - prog(t, b(21), .22) : 0, t >= b(23) && prog(t, b(23), .25) < 1 ? 1 - prog(t, b(23), .25) : 0);
+    badge.style.transform = `scale(${1 + flip * .14})`;
+
+    // Popover
+    const pk = out3(prog(t, b(20) + .08, .24));
+    show($('pop'), pk > 0);
+    $('pop').style.opacity = pk;
+    $('pop').style.transform = `translateY(${(1 - pk) * -8}px) scale(${.97 + .03 * pk})`;
+    $('popd').textContent = online ? 'Connected to the server.' : "No network. Sales are saved locally and will upload when you're back online.";
+    $('popn').textContent = pending;
+
+    // Payment dialog
+    const open = out3(prog(t, b(12) + .06, .22));
+    const close = out3(prog(t, b(19) + .1, .2));
+    const vis = open * (1 - close);
+    show($('ov'), vis > 0); show($('dlg'), vis > 0);
+    $('ov').style.opacity = vis;
+    $('dlg').style.opacity = vis;
+    $('dlg').style.transform = `translateY(${(1 - open) * 14}px) scale(${.97 + .03 * open})`;
+    const momo = t >= b(14), mtn = t >= b(15), charging = t >= b(16), done = t >= b(17);
+    $('dt').textContent = momo ? 'Mobile money payment' : 'Cash payment';
+    $('dd').textContent = momo ? 'Record a mobile money payment for this sale' : 'Enter the amount the customer is paying';
+    $('mCash').classList.toggle('on', !momo); $('mMomo').classList.toggle('on', momo);
+    $('nMtn').classList.toggle('on', mtn);
+    show($('bCash'), vis > 0 && !momo); show($('bMomo'), vis > 0 && momo);
+    $('pay').innerHTML = charging && !done
+      ? `<span class="ic" style="transform:rotate(${(t * 500) % 360}deg)">${ICONS.Loader2}</span>Charge GH₵ 201.00`
+      : 'Charge GH₵ 201.00';
+    $('pay').style.opacity = !momo ? .5 : 1;
+    show($('done'), done && vis > 0);
+    if (done) {
+      const r = back(prog(t, b(17), .34));
+      $('ring').style.transform = `scale(${clamp(r, 0, 1.2)})`;
+      const dk = out3(prog(t, b(17) + .05, .26));
+      $('done').style.opacity = dk;
+    }
+    // Toast (sonner)
+    const ti = out3(prog(t, b(17) + .1, .28)), to = prog(t, b(19) - .05, .18);
+    show($('toast'), ti > 0 && to < 1);
+    $('toast').style.opacity = ti * (1 - to);
+    $('toast').style.transform = `translateY(${(1 - ti) * 18}px)`;
+
+    // Touch indicator: travels to each tap target, lands on the beat.
+    const tap = $('tap'), rip = $('rip');
+    const first = TAPS[0][0] - .36, last = TAPS[TAPS.length - 1][0] + .24;
+    const tapGap = (t < b(10.5) ? 1 - prog(t, b(9) + .24, .14) : t < b(13) ? prog(t, b(12) - .4, .14) : 1 - prog(t, b(16) + .24, .14) + prog(t, b(19) - .3, .14));
+    const tapVis = prog(t, first, .14) * (1 - prog(t, last, .14)) * clamp(tapGap);
+    show(tap, tapVis > 0); tap.style.opacity = tapVis;
+    let idx = TAPS.findIndex(([at]) => t < at);
+    if (idx === -1) idx = TAPS.length - 1;
+    const to2 = pos(TAPS[idx][1]);
+    const from2 = idx > 0 ? pos(TAPS[idx - 1][1]) : [to2[0] - 60, to2[1] + 110];
+    const prevAt = idx > 0 ? TAPS[idx - 1][0] : first;
+    const travel = Math.min(.34, TAPS[idx][0] - prevAt);
+    const mk = inOut(prog(t, TAPS[idx][0] - travel, travel));
+    const px = from2[0] + (to2[0] - from2[0]) * mk, py = from2[1] + (to2[1] - from2[1]) * mk;
+    const press = TAPS.reduce((m, [at]) => { const k = (t - at + .05) / .18; return k >= 0 && k < 1 ? Math.max(m, Math.sin(k * Math.PI)) : m; }, 0);
+    tap.style.transform = `translate(${px}px,${py}px) scale(${1 - press * .22})`;
+    let ripK = -1, ripId = null;
+    TAPS.forEach(([at, id]) => { const k = (t - at) / .42; if (k >= 0 && k < 1) { ripK = k; ripId = id; } });
+    show(rip, ripK >= 0);
+    if (ripK >= 0) {
+      const rp = pos(ripId);
+      rip.style.transform = `translate(${rp[0]}px,${rp[1]}px) scale(${.6 + ripK * 1.5})`;
+      rip.style.opacity = (1 - ripK) * .8;
+    }
+  }
+
+  /* ── Scene 5 ── */
+  if (inS5) {
+    const w = inOut(prog(t, b(25), .4));
+    $('s5').style.clipPath = `inset(${(1 - w) * 100}% 0 0 0)`;
+    const d = out3(prog(t, b(25) + .08, .7));
+    const drift = prog(t, b(25), b(4.5));
+    $('dash').style.transform = `translateY(${(1 - d) * 70}px) scale(${.95 + .05 * drift})`;
+    ['l1', 'l2', 'l3'].forEach((id, i) => {
+      const k = out3(prog(t, b(25) + .06 + i * .08, .3));
+      fadeUp($(id), k, (1 - k) * 22);
+    });
+  }
+
+  /* ── Scene 6 ── */
+  if (inS6) {
+    const w = inOut(prog(t, b(29), .4));
+    $('s6').style.clipPath = `inset(${(1 - w) * 100}% 0 0 0)`;
+    const k1 = out3(prog(t, b(29) + .18, .4));
+    $('lock').style.opacity = k1;
+    $('lock').style.transform = `translateY(${(1 - k1) * 24}px) scale(${.96 + .04 * k1})`;
+    const bk = back(prog(t, b(29) + .18, .5));
+    $('bag').style.transform = `scale(${bk})`;
+    const k2 = out3(prog(t, b(29) + .3, .34));
+    fadeUp($('tag'), k2, (1 - k2) * 22);
+    const k3 = out3(prog(t, b(29) + .45, .34));
+    fadeUp($('cta'), k3, (1 - k3) * 22);
+  }
+}
+window.seek = seek;
+window.ready = Promise.all([
+  document.fonts.load('900 italic 40px Playfair'),
+  document.fonts.load('600 40px Urbanist', 'GH₵'),
+  ...[...document.images].map(i => i.decode()),
+]).then(() => document.fonts.ready).then(() => { seek(0); return true; });
+</script>
+</body>
+</html>

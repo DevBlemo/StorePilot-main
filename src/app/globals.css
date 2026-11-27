@@ -1,0 +1,1857 @@
+@import "tailwindcss";
+
+/* `dark:` follows the app's own theme, not the device, so it can't disagree
+   with the tokens below. Matches the same condition as the dark token block. */
+@custom-variant dark (&:where(html.dark:not(:has([data-theme-lock="light"])), html.dark:not(:has([data-theme-lock="light"])) *));
+
+/* ──────────────────────────────────────────────
+   StorePilot Design System — Tailwind CSS 4
+   Shares its design language with ReelsFrame (its tokens.json is the
+   source): soft, minimal, quiet surfaces. A pale green-tinted canvas, white
+   cards outlined by a hairline (never a shadow), soft 12/16/24px corners,
+   Urbanist throughout, and the brand green spent only on the primary
+   action, the active item and selection. Success is a teal so "Paid" never
+   reads as brand decoration.
+   ────────────────────────────────────────────── */
+
+/* `.light` re-declares the light palette for one subtree, whatever the page's
+   theme: printed documents such as invoices and receipts are paper. */
+:root,
+.light {
+  color-scheme: light;
+
+  /* Brand — Primary #46781f, Secondary #2b4a13, Accent #9cd14c */
+  --brand-primary: #46781f;
+  --brand-secondary: #2b4a13;
+  --brand-accent: #9cd14c;
+
+  /* Neutrals carry a slight bias toward the brand hue. */
+  --background: #f6faf2;          /* bg: the product canvas */
+  --foreground: #16210d;          /* text */
+  --card: #ffffff;                /* surface: cards, panels, inputs */
+  --card-foreground: #16210d;
+  --popover: #ffffff;             /* surface-raised: menus, modals */
+  --popover-foreground: #16210d;
+  --primary: #46781f;             /* brand: the one primary action */
+  --primary-foreground: #ffffff;
+  --primary-strong: #2b4a13;      /* brand-strong: hover / pressed */
+  --secondary: #edf2e8;           /* surface-sunken: wells, tracks */
+  --secondary-foreground: #16210d;
+  --muted: #edf2e8;
+  --muted-foreground: #5c6852;    /* text-subtle — 4.5:1 on every surface */
+  --accent: #eaf1e3;              /* brand-subtle: hover, selection, active nav */
+  --accent-foreground: #16210d;
+  --brand-text: #46781f;          /* green text and icons on light surfaces */
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #dae3d2;              /* hairlines and card outlines */
+  --input: #c3cdb9;               /* control outlines: softened border-strong */
+  --ring: #46781f;
+  --radius: 0.75rem;              /* 12px — controls */
+
+  /* Status — separate from the brand on purpose */
+  --success: #0b6e6e;
+  --success-subtle: #e0f0ef;
+  --warning: #8a5300;
+  --warning-subtle: #fbefd6;
+  --danger-subtle: #fbe6e4;
+  --info: #1d5fa8;
+  --info-subtle: #e3edf8;
+
+  /* Elevation — floating layers only; cards in the page use a border. */
+  --elevation-sm: 0 1px 2px rgba(16, 20, 12, 0.06), 0 4px 12px rgba(16, 20, 12, 0.08);
+  --elevation-md: 0 2px 6px rgba(16, 20, 12, 0.08), 0 12px 32px rgba(16, 20, 12, 0.14);
+  --elevation-lg: 0 4px 12px rgba(16, 20, 12, 0.1), 0 24px 64px rgba(16, 20, 12, 0.2);
+  --overlay: rgba(16, 20, 12, 0.48);
+
+  /* Charts — fixed categorical order, validated with the dataviz palette
+     checker (lightness band, chroma, colour-blind separation, contrast) on
+     white: green, blue, terracotta. Never cycled; status colours are not
+     series colours. */
+  --chart-1: #46781f;
+  --chart-2: #1d5fa8;
+  --chart-3: #c0532c;
+  --chart-4: #2b4a13;
+  --chart-5: #0b6e6e;
+
+  /* Sidebar — a white panel on the canvas, active item in brand-subtle */
+  --sidebar-background: #ffffff;
+  --sidebar-foreground: #46523c;
+  --sidebar-primary: #46781f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf1e3;
+  --sidebar-accent-foreground: #46781f;
+  --sidebar-border: #dae3d2;
+  --sidebar-ring: #46781f;
+}
+
+/* Dark is a soft green-black, not green. Buttons take the accent with dark
+   text so they stay bright on the dark ground.
+   Screen only, so printing any page comes out on white. A page holding
+   [data-theme-lock="light"] stays light (the public marketing site, whose bands
+   are art-directed for a light page); testing for it here rather than toggling
+   the class means client-side navigation in and out of it needs no script, and
+   dialogs and toasts portalled outside that subtree are covered too. */
+@media screen {
+  html.dark:not(:has([data-theme-lock="light"])) {
+    color-scheme: dark;
+
+    --background: #0b0d0b;
+    --foreground: #eef2ec;
+    --card: #131613;
+    --card-foreground: #eef2ec;
+    --popover: #1a1e1a;
+    --popover-foreground: #eef2ec;
+    --primary: #9cd14c;
+    --primary-foreground: #0b0d0b;
+    --primary-strong: #b5e07a;
+    --secondary: #080908;
+    --secondary-foreground: #eef2ec;
+    --muted: #1a1e1a;
+    --muted-foreground: #8a9388;
+    --accent: #1b2318;
+    --accent-foreground: #eef2ec;
+    --brand-text: #9cd14c;
+    --destructive: #ef6a5f;   /* also text: 5.3:1 or better on every dark surface */
+    --destructive-foreground: #0b0d0b;
+    --border: #242924;
+    --input: #3a413a;
+    --ring: #9cd14c;
+
+    --success: #4fc4c0;
+    --success-subtle: #0e2b2b;
+    --warning: #e9b44c;
+    --warning-subtle: #33260a;
+    --danger-subtle: #3a1512;
+    --info: #8ab8f0;
+    --info-subtle: #10243c;
+
+    --elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
+    --elevation-md: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+    --elevation-lg: 0 4px 12px rgba(0, 0, 0, 0.6), 0 24px 64px rgba(0, 0, 0, 0.6);
+    --overlay: rgba(0, 0, 0, 0.64);
+
+    --chart-1: #72a42c;   /* dark steps, validated against #131613 */
+    --chart-2: #5a95e6;
+    --chart-3: #d06a40;
+    --chart-4: #b5e07a;
+    --chart-5: #4fc4c0;
+
+    --sidebar-background: #131613;
+    --sidebar-foreground: #aab2a8;
+    --sidebar-primary: #9cd14c;
+    --sidebar-primary-foreground: #0b0d0b;
+    --sidebar-accent: #1b2318;
+    --sidebar-accent-foreground: #9cd14c;
+    --sidebar-border: #242924;
+    --sidebar-ring: #9cd14c;
+  }
+}
+
+/* ── Tailwind v4 Theme Integration ── */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar-background: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-primary-strong: var(--primary-strong);
+  --color-brand-text: var(--brand-text);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Shape — soft, never sharp, and not capsules:
+     sm 8 tags/chips · md 12 controls · lg 16 cards/menus · xl 24 modals */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Floating layers only (see --elevation-*). */
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  /* "Bold" is Urbanist 600 — the house weight for titles, labels and
+     emphasis. 700 reads heavy against the soft surfaces. */
+  --font-weight-bold: 600;
+
+  --font-sans: var(--font-urbanist);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-playfair), Georgia, serif;
+}
+
+/* ── Base Styles ── */
+
+/* Tailwind's bare `border` is currentColor: a near-white line on a dark page.
+   Hairline token by default instead. Paper and the marketing site were drawn
+   against currentColor, so they keep it. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  [data-theme-lock="light"] *,
+  .light,
+  .light * {
+    border-color: currentColor;
+  }
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Icons — one outline set (Lucide) at a 1.75 stroke on the 24px grid, round
+   caps and joins, in the colour of their text. Lighter than Lucide's default
+   2, which is most of what makes the interface feel soft. */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+/* The owner's Streamline icons (public/icons/nav) are PNGs drawn as a mask in
+   the current text colour, so they follow the theme and turn green when
+   active, exactly like the Lucide set. Usage: see components/ui/nav-icon.tsx. */
+@utility icon-mask {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Type styles (ReelsFrame scale). Titles are 600 with tight tracking;
+   `type-label` is the only uppercase style and always carries its spacing. */
+@utility type-display {
+  font-size: 2rem;
+  line-height: 2.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@utility type-title {
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility type-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Page titles in the app take the display style — big, quiet, tight — so
+   every screen's heading matches without editing each page. Scoped to the
+   main content of the back office and the till. */
+.sp-app main h1 {
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 768px) {
+  .sp-app main h1 {
+    font-size: 2rem;
+    line-height: 2.375rem;
+  }
+}
+
+/* Headings and short blocks wrap balanced, never with one orphaned word. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* Smooth scrolling */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Focus ring utility */
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* A grid with no column count at phone width gets one shrinkable column.
+   Left to the browser, that column grows to the widest unbreakable line,
+   so one long product name pushed whole cards off a phone screen. In the
+   base layer, so any grid-cols-* utility still overrides it. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Text fields show focus as a soft halo around their own rounded border —
+   the field turns green with a faint glow — rather than a second square
+   outline drawn outside it. Every text-like field gets it, including ones
+   hand-written in a page, so none is ever left without a focus state.
+   Checkboxes, radios, ranges and file pickers keep the ring above. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 16%, transparent);
+}
+
+/* Custom scrollbar for dashboard/POS panels */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 3px;
+}
+
+/* ──────────────────────────────────────────────
+   Table scroll container
+   Wide tables scroll sideways on narrow screens with no visible scrollbar.
+   Hiding the bar removes the only cue that there is more table to the right,
+   so the shadows put one back: the two `local` gradients scroll with the
+   content and sit on top of the fixed shadows, uncovering one only when
+   there is actually something to scroll toward. Pure CSS, so it stays
+   correct as columns are added or the window resizes, with no listener.
+   ────────────────────────────────────────────── */
+.sp-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* Momentum scrolling on touch, without a bar. */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  background-image:
+    linear-gradient(to right, var(--card), transparent),
+    linear-gradient(to left, var(--card), transparent),
+    linear-gradient(to right, rgb(0 0 0 / 0.10), transparent),
+    linear-gradient(to left, rgb(0 0 0 / 0.10), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.sp-table-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.dark .sp-table-scroll {
+  background-image:
+    linear-gradient(to right, var(--card), transparent),
+    linear-gradient(to left, var(--card), transparent),
+    linear-gradient(to right, rgb(0 0 0 / 0.4), transparent),
+    linear-gradient(to left, rgb(0 0 0 / 0.4), transparent);
+}
+
+/* Recharts paints its defaults (white tooltip, grey grid and ticks) as inline
+   styles and SVG attributes that ignore the theme. Pulled onto the tokens here
+   so every chart follows it, including ones that set no colours of their own. */
+.recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border-color: var(--border) !important;
+  border-radius: var(--radius-sm);
+  color: var(--popover-foreground);
+}
+.recharts-cartesian-grid line,
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--border);
+}
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted-foreground);
+}
+.recharts-rectangle.recharts-tooltip-cursor {
+  fill: var(--muted);
+}
+.recharts-sector {
+  stroke: var(--card);
+}
+
+/* Hexagon — six-pointed regular polygon. The clip-path lets us preserve
+   background-color for product display swatches and fall back to a square
+   selection ring without redoing geometry. */
+.hexagon-shape {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+
+/* Print rules — when invoice detail is printed, hide everything except the
+   invoice document. Toggling visibility on the wrapper avoids fighting the
+   React tree, and the absolute positioning re-anchors the document at the
+   page top so a single A4 page always starts at margin zero. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .invoice-print-area,
+  .invoice-print-area * {
+    visibility: visible;
+  }
+  .invoice-print-area {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+  .invoice-preview {
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+  /* Force light backgrounds + black text even when dark mode is enabled. */
+  .invoice-preview,
+  .invoice-preview * {
+    background-color: white !important;
+    color: black !important;
+  }
+}
+
+/* Scallop — soft 12-pointed flower outline used as a tile shape. */
+.scallop-shape {
+  clip-path: polygon(
+    50% 0%, 61% 12%, 75% 6%, 80% 20%, 94% 20%, 94% 35%,
+    100% 50%, 94% 65%, 94% 80%, 80% 80%, 75% 94%, 61% 88%,
+    50% 100%, 39% 88%, 25% 94%, 20% 80%, 6% 80%, 6% 65%,
+    0% 50%, 6% 35%, 6% 20%, 20% 20%, 25% 6%, 39% 12%
+  );
+}
+
+/* ──────────────────────────────────────────────
+   Marketing site — utilities
+   ────────────────────────────────────────────── */
+
+/* Subtle dotted pattern used as a quiet background texture. */
+.mkt-dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Horizontal marquee for the logo cloud — duplicates content for seamless loop. */
+@keyframes mkt-marquee-x {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.mkt-marquee-x {
+  animation: mkt-marquee-x 35s linear infinite;
+}
+.mkt-marquee-x:hover { animation-play-state: paused; }
+
+/* FAQ <details> body fade-in on open. */
+@keyframes mkt-fade-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+details[open] > .mkt-faq-body {
+  animation: mkt-fade-down 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkt-marquee-x { animation: none; }
+}
+
+/* ──────────────────────────────────────────────
+   Marketing site — footer (.mkt-footer)
+   One brand-green field: hairline rule, copyright + legal links, then the
+   wordmark at ~21vw — wider than the viewport (cropped left and right) and
+   pulled past the page edge by a negative bottom margin inside a clipping
+   wrapper, so the letters bleed off the bottom exactly like the reference.
+   Ink is the light-mode background token, pinned literally so a dark-mode
+   root can't flip the footer's contrast.
+   Markup: src/components/marketing/site-footer.tsx
+   ────────────────────────────────────────────── */
+
+.mkt-footer {
+  --mkt-footer-ink: oklch(0.99 0.003 95);
+  background-color: var(--brand-primary);
+  padding-top: clamp(56px, 7vw, 96px);
+}
+.mkt-footer__inner {
+  padding-inline: clamp(24px, 3.3vw, 96px);
+}
+
+/* Top content area — brand + contact beside four nav columns. */
+.mkt-footer__top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+  color: var(--mkt-footer-ink);
+}
+@media (min-width: 1024px) {
+  .mkt-footer__top {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+.mkt-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 420px;
+}
+.mkt-footer__lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.mkt-footer__blurb {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.7;
+  opacity: 0.9;
+}
+.mkt-footer__contact {
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 300;
+  font-style: normal;
+}
+.mkt-footer__contact a,
+.mkt-footer__contact span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.9;
+}
+.mkt-footer__contact a {
+  transition: opacity 0.2s;
+}
+.mkt-footer__contact a:hover {
+  opacity: 1;
+}
+.mkt-footer__socials {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.mkt-footer__socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in oklab, var(--mkt-footer-ink) 40%, transparent);
+  border-radius: 2px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.mkt-footer__socials a:hover {
+  background-color: color-mix(in oklab, var(--mkt-footer-ink) 14%, transparent);
+  border-color: color-mix(in oklab, var(--mkt-footer-ink) 70%, transparent);
+}
+.mkt-footer__nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+}
+@media (min-width: 640px) {
+  .mkt-footer__nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.mkt-footer__nav h3 {
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.mkt-footer__nav ul {
+  display: grid;
+  gap: 12px;
+}
+.mkt-footer__nav ul a {
+  font-size: 14px;
+  font-weight: 300;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+.mkt-footer__nav ul a:hover {
+  opacity: 1;
+}
+.mkt-footer__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 48px;
+  border-top: 1px solid color-mix(in oklab, var(--mkt-footer-ink) 55%, transparent);
+  padding-top: clamp(20px, 2vw, 28px);
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  color: var(--mkt-footer-ink);
+}
+.mkt-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(24px, 3.5vw, 56px);
+}
+.mkt-footer__links a {
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+.mkt-footer__links a:hover {
+  opacity: 1;
+}
+@media (max-width: 639px) {
+  .mkt-footer__meta {
+    flex-direction: column;
+  }
+}
+
+/* The word is wider than the viewport: a centred flex child overflows both
+   edges equally, and the wrapper clips the negative bottom margin so the
+   glyphs run off the page end. */
+.mkt-footer__word-wrap {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: clamp(40px, 6vw, 96px);
+}
+.mkt-footer__word {
+  flex: none;
+  font-size: 21vw;
+  line-height: 1;
+  margin-bottom: -0.36em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--mkt-footer-ink);
+  user-select: none;
+}
+
+/* ──────────────────────────────────────────────
+   Marketing site — brand interlude (.mkt-interlude)
+   A full-viewport ink-black panel with the lockup dead centre, replicating
+   the reference intro frame. The lockup fades up and settles (1s, easeOutQuint)
+   the first time it enters the viewport. Sizes fluid via clamp() so the
+   lockup scales proportionally from phone to desktop.
+   Markup: src/components/marketing/home/brand-interlude.tsx
+   ────────────────────────────────────────────── */
+
+.mkt-interlude {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 48px 24px;
+  background-color: #0b0b0d;
+}
+.mkt-interlude__lockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition:
+    opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mkt-interlude.is-visible .mkt-interlude__lockup {
+  opacity: 1;
+  transform: none;
+}
+.mkt-interlude__mark {
+  width: clamp(56px, 8vw, 112px);
+  height: auto;
+}
+.mkt-interlude__word {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-interlude__lockup {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Marketing site — pre-footer explore cards (.mkt-more)
+   Two near-full-bleed cards. On hover the card floods green (#2fba56), the
+   arrow chip inverts to black, the resting arrow exits along the ↗ diagonal
+   while its twin flies in from the opposite corner, and the label rolls over
+   itself inside a clipped line box. Measurements, colours, breakpoints and
+   timings are taken 1:1 from the reference design.
+   Markup: src/components/marketing/home/explore-cta.tsx
+   ────────────────────────────────────────────── */
+
+.mkt-more {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 36px;
+  padding: 0 0 36px;
+  list-style: none;
+}
+.mkt-more__item {
+  width: 100%;
+  opacity: 0;
+}
+.mkt-more.is-visible .mkt-more__item {
+  animation: mkt-more-fade 1s both;
+}
+.mkt-more.is-visible .mkt-more__item:last-child {
+  animation-duration: 1.2s;
+}
+/* Fade-up with a hold: the card travels for a beat before it starts to show. */
+@keyframes mkt-more-fade {
+  0%   { opacity: 0; transform: translateY(80px); }
+  30%  { opacity: 0; }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.mkt-more__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  width: 100%;
+  min-height: 472px;
+  border-radius: 24px;
+  background-color: #fff;
+  transition: background-color 0.2s;
+}
+.mkt-more__link:hover {
+  background-color: #2fba56;
+}
+
+/* Heading and CTA share one centred column so both read left-aligned. */
+.mkt-more__title {
+  margin: 0 auto 23px;
+  width: 100%;
+  max-width: 325px;
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+  text-align: left;
+  color: #0f0f11;
+}
+.mkt-more__cta {
+  display: flex;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 325px;
+}
+
+/* Label rolls up to reveal a second copy of itself. */
+.mkt-more__cta-text {
+  display: inline-block;
+  margin-right: 12px;
+  height: 32px;
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  color: #0f0f11;
+}
+.mkt-more__cta-roll {
+  display: block;
+  transition: transform 0.4s ease-in-out;
+}
+.mkt-more__cta-roll > span {
+  display: block;
+  height: 32px;
+}
+.mkt-more__link:hover .mkt-more__cta-roll {
+  transform: translateY(-100%);
+}
+
+/* Arrow chip: green with a black arrow at rest, black with white on hover. */
+.mkt-more__cta-arrow {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #2fba56;
+  color: #0f0f11;
+  transition: background-color 0.2s, color 0.2s;
+}
+.mkt-more__cta-arrow svg {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.4s ease-in-out;
+}
+/* The twin waits just off the bottom-left corner of the clipped circle… */
+.mkt-more__cta-arrow svg:last-child {
+  transform: translate(-130%, 100%);
+}
+.mkt-more__link:hover .mkt-more__cta-arrow {
+  background-color: #0f0f11;
+  color: #fff;
+}
+/* …then on hover the resting arrow exits top-right and the twin lands. */
+.mkt-more__link:hover .mkt-more__cta-arrow svg:first-child {
+  transform: translate(140%, -130%);
+}
+.mkt-more__link:hover .mkt-more__cta-arrow svg:last-child {
+  transform: translate(0, 0);
+}
+
+@media only screen and (max-width: 1180px) {
+  .mkt-more { margin: 0 24px; }
+  .mkt-more__title { max-width: 300px; font-size: 40px; line-height: 48px; }
+  .mkt-more__cta { max-width: 300px; }
+}
+@media only screen and (max-width: 999px) {
+  .mkt-more { padding-bottom: 24px; }
+  .mkt-more__link { min-height: 328px; border-radius: 20px; }
+  .mkt-more__title { margin: 0 auto 10px; max-width: 240px; font-size: 32px; line-height: 40px; }
+  .mkt-more__cta { max-width: 240px; }
+}
+@media only screen and (max-width: 750px) {
+  .mkt-more { flex-direction: column; align-items: center; }
+}
+@media only screen and (max-width: 520px) {
+  /* Touch widths keep the green flood but drop the roll / arrow-swap motion. */
+  .mkt-more__link:hover .mkt-more__cta-roll { transform: none; }
+  .mkt-more__link:hover .mkt-more__cta-arrow svg:first-child { transform: none; }
+  .mkt-more__link:hover .mkt-more__cta-arrow svg:last-child { transform: translate(-130%, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkt-more__item,
+  .mkt-more.is-visible .mkt-more__item { animation: none; opacity: 1; }
+  .mkt-more__cta-roll,
+  .mkt-more__cta-arrow svg { transition: none; }
+  .mkt-more__link:hover .mkt-more__cta-roll { transform: none; }
+  .mkt-more__link:hover .mkt-more__cta-arrow svg:first-child { transform: none; }
+  .mkt-more__link:hover .mkt-more__cta-arrow svg:last-child { transform: translate(-130%, 100%); }
+}
+
+/* ──────────────────────────────────────────────
+   Marketing site navigation — hero-flush → floating pill
+   One bar, two states. On a page that opens with a hero the bar starts
+   flush: full bleed, no ground, no shadow, ink taken from the hero's own
+   foreground so it reads as part of the field rather than a lid on top of
+   it. The first scroll gathers it into a floating pill — narrower, rounded
+   right off, opaque, lifted clear of the top edge on a soft shadow.
+
+   The pill is the *default* here and the flush state is the override, keyed
+   off `:root:has([data-sp-hero])`. That order is what makes the first paint
+   correct: a page with no hero has no flush state to fall into, so it draws
+   the pill before a line of JS has run instead of flashing hero-white ink
+   over a white page.
+
+   The only thing JS touches is the `data-scrolled` attribute on .sp-nav —
+   set once per threshold crossing, never per frame. Everything else is this
+   stylesheet, so the whole morph is a single style change the browser plays
+   out on its own.
+
+   Colours are indirected through --sp-nav-* so the two states each declare
+   one palette instead of repeating a selector per element. Custom properties
+   don't transition, but the properties reading them do: `color` still
+   interpolates between the old and new computed values when the var flips.
+   See src/components/marketing/site-header.tsx.
+   ────────────────────────────────────────────── */
+
+:root {
+  --sp-nav-h: 56px;
+  /* Gap above the settled pill. Also what it travels down as it gathers. */
+  --sp-nav-lift: 14px;
+  --sp-nav-block: calc(var(--sp-nav-h) + var(--sp-nav-lift));
+  /* easeOutQuint — most of the distance is covered early, so the bar reads
+     as arriving rather than sliding. */
+  --sp-nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A page with no hero never gets the flush state, so it has to pay for the
+   pill's height itself. `:has()` keeps this out of JS — it resolves on the
+   first style pass, before hydration, so nothing jumps. */
+.sp-main:not(:has([data-sp-hero])) {
+  padding-top: var(--sp-nav-block);
+}
+
+.sp-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  padding: var(--sp-nav-lift) 16px 0;
+
+  /* Settled palette — dark ink on the pill's own ground. */
+  --sp-nav-ink: var(--foreground);
+  --sp-nav-ink-soft: color-mix(in oklab, var(--foreground) 72%, transparent);
+  --sp-nav-wash: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --sp-nav-active-ink: var(--primary);
+  --sp-nav-active-bg: color-mix(in oklab, var(--primary) 12%, transparent);
+  --sp-nav-cta-bg: var(--primary);
+  --sp-nav-cta-ink: var(--primary-foreground);
+  --sp-nav-ring: var(--ring);
+}
+
+.sp-nav__bar {
+  display: grid;
+  /* Equal flanks, so the links sit on the page's centre line rather than
+     wherever the brand and the actions happen to leave them. */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  height: var(--sp-nav-h);
+  max-width: 1080px;
+  margin-inline: auto;
+  /* Asymmetric: the actions end in a pill that carries its own inset, the
+     brand doesn't. */
+  padding-inline: 16px 8px;
+  /* Exactly half the height — a larger value would clamp to the same shape
+     and the rounding would then finish in the first frame of the morph
+     instead of playing out across it. */
+  border-radius: calc(var(--sp-nav-h) / 2);
+  background: var(--background);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 12px 32px -14px color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+
+.sp-nav__zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Placed explicitly, not auto-flowed: the links are display:none below lg,
+   and an auto-placed end zone would slide left into the vacated middle
+   column instead of staying pinned to the bar's right edge. */
+.sp-nav__zone--start {
+  grid-column: 1;
+  justify-self: start;
+}
+.sp-nav__zone--end {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.sp-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  color: var(--sp-nav-ink);
+}
+
+/* Display is Tailwind's (hidden lg:flex) — this only owns the look, so the
+   breakpoint stays visible in the markup next to the menu trigger it swaps
+   with. */
+.sp-nav__links {
+  grid-column: 2;
+  align-items: center;
+  gap: 4px;
+}
+
+.sp-nav__link {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--sp-nav-ink-soft);
+}
+
+.sp-nav__link:hover {
+  color: var(--sp-nav-ink);
+  background: var(--sp-nav-wash);
+}
+
+.sp-nav__link[aria-current="page"] {
+  font-weight: 600;
+  color: var(--sp-nav-active-ink);
+  background: var(--sp-nav-active-bg);
+}
+
+.sp-nav__signin {
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--sp-nav-ink-soft);
+}
+
+.sp-nav__signin:hover {
+  color: var(--sp-nav-ink);
+  background: var(--sp-nav-wash);
+}
+
+/* No `display` here on purpose — this block sits after Tailwind's utilities,
+   so declaring one would outrank the `hidden lg:inline-flex` pair in the
+   markup and strand the button on small screens. */
+.sp-nav__cta {
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  background: var(--sp-nav-cta-bg);
+  color: var(--sp-nav-cta-ink);
+}
+
+/* Mixing toward the foreground darkens on light surfaces and lightens on
+   dark ones, so one rule covers both themes and both nav states. */
+.sp-nav__cta:hover {
+  background: color-mix(in oklab, var(--sp-nav-cta-bg) 88%, var(--foreground));
+}
+
+.sp-nav :focus-visible {
+  outline-color: var(--sp-nav-ring);
+}
+
+/* ── Flush state — hero pages, before the first scroll ── */
+
+:root:has([data-sp-hero]) .sp-nav:not([data-scrolled]) {
+  padding-top: 0;
+
+  /* The hero's own text colour, so the bar inherits whatever the field is
+     wearing rather than assuming white. */
+  --sp-nav-ink: var(--primary-foreground);
+  --sp-nav-ink-soft: color-mix(in oklab, var(--primary-foreground) 82%, transparent);
+  --sp-nav-wash: color-mix(in oklab, var(--primary-foreground) 14%, transparent);
+  --sp-nav-active-ink: var(--primary-foreground);
+  --sp-nav-active-bg: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+  --sp-nav-cta-bg: var(--primary-foreground);
+  --sp-nav-cta-ink: var(--primary);
+  --sp-nav-ring: var(--primary-foreground);
+}
+
+:root:has([data-sp-hero]) .sp-nav:not([data-scrolled]) .sp-nav__bar {
+  max-width: 1280px;
+  padding-inline: 8px;
+  border-radius: 0;
+  background: transparent;
+  /* Same layer count as the settled shadow, or there is nothing to
+     interpolate against and it would pop in. */
+  box-shadow:
+    0 1px 2px transparent,
+    0 12px 32px -14px transparent;
+}
+
+/* The wordmark's "Pilot" half is brand-green, which disappears against the
+   green field — hand it back to the nav's ink until the pill forms. */
+:root:has([data-sp-hero]) .sp-nav:not([data-scrolled]) .sp-nav__brand span {
+  color: var(--sp-nav-ink);
+}
+
+/* Menu trigger: a solid dark pill on the settled bar, an outline on the
+   hero. The :not() guard leaves it alone once the overlay is open — that
+   state is owned by the overlay's own rule further down. */
+:root:not(.sp-overlay-open):has([data-sp-hero])
+  .sp-nav:not([data-scrolled])
+  .sp-overlay-trigger {
+  background: transparent;
+  color: var(--sp-nav-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 40%, transparent);
+}
+
+/* ── The morph ──
+   `data-ready` is set alongside the first state sync, in the same task, so
+   a page restored mid-scroll lands in the right state without animating
+   into it. Geometry rides the quint curve; the ground fades faster so the
+   pill is legible well before it stops moving. */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-nav[data-ready] {
+    transition: padding-top 460ms var(--sp-nav-ease);
+  }
+
+  .sp-nav[data-ready] .sp-nav__bar {
+    transition:
+      max-width 460ms var(--sp-nav-ease),
+      padding 460ms var(--sp-nav-ease),
+      border-radius 460ms var(--sp-nav-ease),
+      box-shadow 460ms var(--sp-nav-ease),
+      background-color 300ms ease-out;
+  }
+
+  .sp-nav[data-ready] .sp-nav__brand,
+  .sp-nav[data-ready] .sp-nav__brand span,
+  .sp-nav[data-ready] .sp-nav__link,
+  .sp-nav[data-ready] .sp-nav__signin,
+  .sp-nav[data-ready] .sp-nav__cta,
+  .sp-nav[data-ready] .sp-overlay-trigger {
+    transition:
+      color 300ms ease-out,
+      background-color 300ms ease-out,
+      box-shadow 300ms ease-out;
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-nav {
+    padding-inline: 12px;
+  }
+
+  .sp-nav__bar {
+    padding-inline: 12px 6px;
+  }
+
+  :root:has([data-sp-hero]) .sp-nav:not([data-scrolled]) .sp-nav__bar {
+    padding-inline: 6px;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Marketing hero — flat brand field + device shot
+   One flat green field carrying centred display type and the POS photo.
+   The two scroll-driven values are custom properties so the component only
+   ever writes numbers into them: --sp-hero-inset pulls the field away from
+   the window edges and --sp-hero-radius rounds its bottom corners off as
+   the page leaves the fold. Every breakpoint here is 768/769px to stay in
+   step with the `window.innerWidth <= 768` test the parallax maths uses —
+   the two must agree or the tilt origin flips against the layout.
+   See src/components/marketing/home/hero.tsx.
+   ────────────────────────────────────────────── */
+
+.sp-hero {
+  --sp-hero-inset: 0px;
+  --sp-hero-radius: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  /* The nav floats over this field rather than sitting above it, so the
+     field starts at the window's top edge and pays for the nav's height
+     here: one nav height plus the 64px of air the headline wants under it. */
+  padding-top: calc(var(--sp-nav-h) + 64px);
+  padding-bottom: 0;
+  margin-inline: var(--sp-hero-inset);
+  border-bottom-left-radius: var(--sp-hero-radius);
+  border-bottom-right-radius: var(--sp-hero-radius);
+}
+
+/* The 100% term keeps the cap from ever exceeding the window — it earns its
+   keep on the desktop rule below, where the 780px cap would otherwise sit
+   wider than a 769–780px window; here it is the same guard stated the same
+   way rather than a second convention to read. */
+.sp-hero__copy {
+  max-width: min(440px, 100%);
+  padding: 24px 20px 0;
+  text-align: center;
+}
+
+.sp-hero__title {
+  margin: 0;
+  /* 900 italic is the only instance loaded — both have to be asked for by
+     name, or the browser has no face to match and synthesises a slant. */
+  font-weight: 900;
+  font-style: italic;
+  font-size: 36px;
+  line-height: 1.2222; /* 44px at 36px */
+  letter-spacing: -0.02em;
+}
+
+.sp-hero__lede {
+  margin: 16px 0 0;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.5556; /* 28px at 18px */
+  letter-spacing: -0.24px;
+}
+
+/* Device stage — fixed-ratio box the photo fills exactly, so there is no
+   reflow while it loads. Its transform is owned by the component (entrance
+   slide, then scroll parallax + tilt), so nothing here may set one. */
+.sp-hero__stage {
+  position: relative;
+  flex-shrink: 0;
+  /* 86vw, not more: the 5.5% nudge below shifts the photo right, and a wider
+     box would push the arm past the window edge. */
+  width: min(86vw, 420px);
+  aspect-ratio: 1015 / 1282;
+  /* The reference's photo carries 44px of empty canvas above the device; ours
+     is cropped tight to it, so that gap is paid here instead. */
+  margin-top: 44px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.sp-hero__stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  /* The device screen, not the photo, is what sits on the page's centre line —
+     the arm runs off to the right of it. Ours sits 5.5% of the frame left of
+     centre, so nudge the photo back over by that much. */
+  position: relative;
+  left: 5.5%;
+}
+
+@media (min-width: 769px) {
+  /* This box shrink-wraps its widest line (a centred flex item), so the cap
+     only binds when the lede outgrows it — and a nowrap lede that overflows
+     stops sitting on the page axis: measured 17px off centre at 700px, dead
+     centre at 780px. Keep this above the longest rotating variant of the
+     sentence. The headline is unaffected either way; it breaks on an explicit
+     <br> well inside this width. */
+  .sp-hero__copy {
+    max-width: min(780px, 100%);
+    padding: 40px 32px 0;
+  }
+
+  /* Fluid through the tablet band, then locked to the reference's 72/78 at
+     1024px and up so the two-line headline never outgrows its measure. */
+  .sp-hero__title {
+    font-size: clamp(52px, 7.03vw, 72px);
+    line-height: 1.0833; /* 78px at 72px */
+  }
+
+  .sp-hero__lede {
+    font-size: clamp(20px, 2.34vw, 24px);
+    line-height: 1.3333; /* 32px at 24px */
+    white-space: nowrap;
+  }
+
+  /* 505px wide puts our device on the same footprint as the reference photo's
+     505x632 content box, and 84px reproduces its 40px stage margin plus the
+     44px of canvas above the device. */
+  .sp-hero__stage {
+    width: min(505px, 62vw);
+    margin-top: 84px;
+    /* Above the vertical centre, so the scroll tilt reads as the device
+       leaning away from the reader rather than pivoting on its base. */
+    transform-origin: 50% 40%;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Scroll-revealed statement
+   A tall track carrying a pinned viewport-height panel: the text holds still
+   while the scroll the track absorbs drives a 0→1 progress value, and each
+   word crosses from --muted to --foreground across its own slice of it.
+   Deliberately a colour interpolation and not a blur — text that reads as
+   out of focus before it resolves is doing it on ~3% of contrast, nothing
+   more. Breakpoint is 768/769px to match the rest of the marketing page.
+   See src/components/marketing/scroll-reveal-statement.tsx.
+   ────────────────────────────────────────────── */
+
+.sp-reveal {
+  position: relative;
+  /* 250vh of track leaves 150vh of travel once the panel is pinned, and that
+     travel is the whole pacing budget for the reveal — shorten it and the
+     words rush past faster than they can be read. */
+  height: 250vh;
+  background: var(--background);
+}
+
+.sp-reveal__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sp-reveal__inner {
+  width: 100%;
+  max-width: 1440px;
+  padding: 0 24px;
+}
+
+.sp-reveal__copy {
+  margin: 0;
+  max-width: 100%;
+  /* 900 italic is the only instance of the display face loaded — both have to
+     be named or the browser has nothing to match and synthesises a slant. */
+  font-weight: 900;
+  font-style: italic;
+  font-size: 24px;
+  line-height: 34px;
+  letter-spacing: -0.72px;
+}
+
+/* Resting state for every word, which is also what server-rendered and
+   no-JS readers get: faded, exactly as progress 0 would paint it. The
+   component then writes colours over this from its rAF. */
+.sp-reveal__word {
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+@media (min-width: 769px) {
+  .sp-reveal__inner {
+    padding: 0 112px;
+  }
+
+  .sp-reveal__copy {
+    max-width: 695px;
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Unpin it. The motion here *is* the 150vh of scrolling, so leaving the
+     track in place would strand the reader in a tall stretch of nothing
+     happening. Collapse to an ordinary block with the statement legible. */
+  .sp-reveal {
+    height: auto;
+  }
+
+  .sp-reveal__pin {
+    position: static;
+    height: auto;
+    padding: 96px 0;
+  }
+
+  .sp-reveal__word {
+    color: var(--foreground);
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Horizontal card rail
+   A tall track with a pinned viewport-height panel, inside which a row of
+   cards travels sideways as the reader scrolls down. The component owns the
+   row's translateX, each slot's velocity lag, and the reveal flag; everything
+   here is layout, so the two never fight over a property. Card geometry lives
+   in custom properties because the component measures the rendered rail
+   rather than recomputing these numbers.
+   See src/components/marketing/horizontal-cards.tsx.
+   ────────────────────────────────────────────── */
+
+.sp-hiw {
+  --sp-hiw-pad: 20px;
+  --sp-hiw-card-w: min(320px, calc(100vw - 32px));
+  --sp-hiw-panel-h: calc(var(--sp-hiw-card-w) * 1.35);
+  position: relative;
+  background: var(--background);
+}
+
+.sp-hiw__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+
+.sp-hiw__viewport {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  /* The rail is flat, but the perspective is what lets the skew on each card
+     read as depth rather than a shear. */
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
+.sp-hiw__row {
+  display: flex;
+  gap: 33px;
+  padding-inline: var(--sp-hiw-pad);
+  will-change: transform;
+}
+
+/* Slot vs card: the slot carries the velocity lag, the card carries the
+   entrance. Two elements so neither transform overwrites the other. */
+.sp-hiw__slot {
+  flex-shrink: 0;
+}
+
+.sp-hiw__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: var(--sp-hiw-card-w);
+  opacity: 0;
+  transform: translateY(80px) skewY(3deg);
+  transition:
+    opacity 0.6s ease,
+    transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+  will-change: transform, opacity;
+}
+
+.sp-hiw__card[data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0) skewY(0deg);
+}
+
+.sp-hiw__panel {
+  position: relative;
+  height: var(--sp-hiw-panel-h);
+  /* Radius tracks panel height so it stays proportional as the panel shrinks
+     on shorter windows — 37px at the panel's 694px ceiling. */
+  border-radius: calc(var(--sp-hiw-panel-h) * 37 / 694);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+
+.sp-hiw__panel[data-tint="brand"] {
+  background: var(--accent);
+}
+
+.sp-hiw__text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 437px;
+}
+
+.sp-hiw__title {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: normal;
+  letter-spacing: -0.2px;
+  color: var(--foreground);
+}
+
+.sp-hiw__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.sp-hiw__desc {
+  margin: 0;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.18px;
+  color: var(--foreground);
+}
+
+@media (min-width: 769px) {
+  .sp-hiw {
+    --sp-hiw-pad: 80px;
+    --sp-hiw-card-w: 487px;
+    /* Reserves 112px above and 260px below the panel, then holds the
+       reference's 240–694px band so the panel breathes with window height. */
+    --sp-hiw-panel-h: clamp(240px, calc(100vh - 372px), 694px);
+  }
+
+  .sp-hiw__title {
+    font-size: 20px;
+  }
+
+  .sp-hiw__desc {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The motion here is four viewports of scrolling that only move the rail
+     sideways. Drop the pin and hand the reader an ordinary snapping rail they
+     scroll themselves, with every card already up. */
+  .sp-hiw {
+    height: auto !important;
+  }
+
+  .sp-hiw__pin {
+    position: static;
+    height: auto;
+    padding: 96px 0;
+  }
+
+  .sp-hiw__viewport {
+    overflow-x: auto;
+    perspective: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .sp-hiw__row {
+    will-change: auto;
+    transform: none !important;
+  }
+
+  .sp-hiw__slot {
+    scroll-snap-align: center;
+    transform: none !important;
+  }
+
+  .sp-hiw__card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Rotating word
+   A noun that swaps itself inside a running sentence. The wrapper owns the
+   width transition so the rest of the sentence slides across to meet the new
+   word instead of snapping; the word itself only fades and lifts. The width
+   is measured and applied by the component, so where JS never runs this
+   degrades to a plain auto-width word with no transition to trigger.
+   See src/components/marketing/rotating-word.tsx.
+   ────────────────────────────────────────────── */
+
+.sp-rotator {
+  display: inline-block;
+  overflow: hidden;
+  /* Bottom, not baseline: an inline-block with overflow:hidden baselines off
+     its own bottom margin edge, which would drop the whole line. */
+  vertical-align: bottom;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sp-rotator__word {
+  display: inline-block;
+  white-space: nowrap;
+  font-weight: 700;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.sp-rotator__word[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-rotator,
+  .sp-rotator__word {
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Marketing mobile menu overlay
+   Studio Modular-inspired circular clip reveal + spring content.
+   Fully driven by the `sp-overlay-open` class on <html>. Zero JS
+   beyond a class toggle — every animation is CSS. See
+   src/components/marketing/mobile-menu-overlay.tsx for the DOM.
+   ────────────────────────────────────────────── */
+
+/* Lock body scroll when overlay is open. */
+.sp-overlay-open {
+  overflow: clip;
+}
+
+/* Outer full-screen mask. Grows from the top-right corner (where the
+   trigger button sits) to fully cover the viewport. Two concentric
+   clip-paths on separate elements create the "layered reveal" effect. */
+.sp-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: var(--foreground);
+  clip-path: circle(0% at 100% 0%);
+  overflow: hidden;
+  z-index: 30;
+}
+
+/* Second layer — same clip animation but staggered 250ms later. Reads
+   as a "double reveal" that adds physical depth to the motion. */
+.sp-overlay__outer {
+  height: 100%;
+  clip-path: circle(0% at 100% 0%);
+  background: var(--foreground);
+}
+
+/* Content container — starts at scale(0), springs to 1 with a bouncy
+   linear() curve peaking at 13% overshoot. Also the positioning context
+   for the close button. */
+.sp-overlay__inner {
+  position: relative;
+  height: 100dvh;
+  padding: 5rem 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scale: 0;
+}
+
+/* Close control.
+   The overlay is rendered *inside* the nav header, which is a stacking
+   context of its own (fixed + z-index). So the header's own trigger — the
+   "Menu"/"Close" pill — is a sibling that paints underneath this panel and
+   can never be tapped while it is open. The overlay therefore has to carry
+   its own way out, and it lives here rather than in the header so it is
+   always on top of the thing it closes. Sits in the scaling layer, so it
+   springs in with the content rather than arriving separately. */
+.sp-overlay__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px — a thumb target, larger than the 24px glyph inside it. */
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--background);
+  transition: background-color 150ms ease-out;
+}
+
+.sp-overlay__close:hover {
+  background: color-mix(in oklab, var(--background) 12%, transparent);
+}
+
+.sp-overlay__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  width: 100%;
+  max-width: 32rem;
+}
+
+/* Nav item type — fluid clamp, matches Studio Modular's approach.
+   Scales from 40px on small phones up to ~64px on tablets. */
+.sp-overlay-link {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  line-height: 1;
+}
+
+/* Transitions — only when motion is not reduced. The stagger + spring
+   are what give this its distinct feel; users who prefer reduced motion
+   get instant open/close.
+
+   Timings are roughly half what they were: the panel used to take 800ms to
+   settle (300ms clip, +250ms before the second layer, +300ms before a
+   500ms spring), which read as lag rather than choreography. The layered
+   reveal is intact, just tightened to land at ~420ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-overlay {
+    transition: 0.16s clip-path linear;
+  }
+  /* The scale term here was vestigial — this layer only ever clips. */
+  .sp-overlay__outer {
+    transition: 0.16s clip-path linear;
+  }
+  .sp-overlay__inner {
+    transition: 0.32s scale linear(
+      0,
+      0.402 7.4%,
+      0.711 15.3%,
+      0.929 23.7%,
+      1.008 28.2%,
+      1.067 33%,
+      1.099 36.9%,
+      1.12 41%,
+      1.13 45.4%,
+      1.13 50.1%,
+      1.111 58.5%,
+      1.019 83.2%,
+      1.004 91.3%,
+      1
+    );
+  }
+
+  /* Delays are declared on the *open* state only, never on the base rules.
+     A transition reads its timing from the state it is heading towards, so
+     this staggers the layers on the way in and drops the stagger entirely
+     on the way out — all three layers close together and the menu is gone
+     in ~320ms instead of waiting out the reveal in reverse. */
+  .sp-overlay-open .sp-overlay__outer {
+    transition-delay: 0.08s;
+  }
+  .sp-overlay-open .sp-overlay__inner {
+    transition-delay: 0.1s;
+  }
+}
+
+/* Open state — targets set by the .sp-overlay-open class on <html>.
+   Radius of 150% guarantees the circle covers even the far corner from
+   an origin at (100%, 0%). */
+.sp-overlay-open .sp-overlay,
+.sp-overlay-open .sp-overlay__outer {
+  clip-path: circle(150% at 100% 0%);
+}
+.sp-overlay-open .sp-overlay__inner {
+  scale: 1;
+}
+
+/* Header trigger while open: hidden outright. It is painted underneath the
+   overlay (see .sp-overlay__close), so it was only ever a phantom — visible
+   to the tab order, unreachable to a pointer. `visibility: hidden` takes it
+   out of both, leaving the overlay's own X as the single close control. */
+.sp-overlay-open .sp-overlay-trigger {
+  visibility: hidden;
+}
+
+/* ──────────────────────────────────────────────
+   Dashboard mobile sidebar overlay
+   Same Studio Modular pattern as the marketing menu, but tuned for
+   the dashboard: reveal origin is (0%, 0%) — top-left, where the
+   header's hamburger button sits — so it feels like the button
+   spirals out into the sidebar. Background matches the sidebar so
+   the reveal reads as a single continuous surface.
+   ────────────────────────────────────────────── */
+
+.sp-dash-overlay-open {
+  overflow: clip;
+}
+
+.sp-dash-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: var(--sidebar-background);
+  clip-path: circle(0% at 0% 0%);
+  overflow: hidden;
+  z-index: 50;
+}
+
+.sp-dash-overlay__outer {
+  height: 100%;
+  background: var(--sidebar-background);
+  clip-path: circle(0% at 0% 0%);
+}
+
+.sp-dash-overlay__inner {
+  height: 100dvh;
+  display: flex;
+  scale: 0;
+  transform-origin: top left;
+}
+
+/* Overlay open/close is deliberately instant — no reveal animation. */
+
+.sp-dash-overlay-open .sp-dash-overlay,
+.sp-dash-overlay-open .sp-dash-overlay__outer {
+  clip-path: circle(150% at 0% 0%);
+}
+.sp-dash-overlay-open .sp-dash-overlay__inner {
+  scale: 1;
+}
+
+/* ── Action sheet (POS price editor) ─────────────────────────────
+   A bottom sheet on phones — slides up from the edge, rounded top,
+   grab handle — and a centred card from md up. Radix waits for the
+   closing animation before unmounting, so the exit animates too. */
+
+.sp-action-sheet-overlay[data-state="open"] {
+  animation: sp-fade-in 200ms ease-out;
+}
+.sp-action-sheet-overlay[data-state="closed"] {
+  animation: sp-fade-out 180ms ease-in;
+}
+.sp-action-sheet[data-state="open"] {
+  animation: sp-sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sp-action-sheet[data-state="closed"] {
+  animation: sp-sheet-down 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (min-width: 768px) {
+  /* Centred with transform, not Tailwind's translate-*: v4 compiles those to
+     the separate `translate` property, which would stack with the keyframes
+     below and throw the card off-centre mid-animation. */
+  .sp-action-sheet {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+  .sp-action-sheet[data-state="open"] {
+    animation: sp-card-in 200ms ease-out;
+  }
+  .sp-action-sheet[data-state="closed"] {
+    animation: sp-card-out 150ms ease-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-action-sheet,
+  .sp-action-sheet-overlay {
+    animation-duration: 1ms !important;
+  }
+}
+
+@keyframes sp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sp-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sp-sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes sp-card-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes sp-card-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+}
+
+/* Pill-shaped fields that show focus with their own border (it turns
+   primary). The global ring above would draw a second, square box around
+   the rounded field — unlayered, so a Tailwind outline-none can't win. */
+.sp-pill-field:focus-visible {
+  outline: none;
+}
